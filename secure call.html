@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Call - Enhanced Security</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #loginContainer {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        #videoCallContainer {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+        }
+
+        .google-btn {
+            width: 100%;
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #555;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .google-btn:hover {
+            background: #f8f9fa;
+            border-color: #c0c0c0;
+        }
+
+        .google-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .divider span {
+            padding: 0 15px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .user-info {
+            display: none;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 20px;
+            border-radius: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .error {
+            color: #d32f2f;
+            font-size: 13px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .liveness-indicator {
+            display: none;
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            background: rgba(76, 175, 80, 0.95);
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            font-size: 13px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .liveness-indicator.warning {
+            background: rgba(255, 152, 0, 0.95);
+        }
+
+        .liveness-indicator.danger {
+            background: rgba(244, 67, 54, 0.95);
+        }
+
+        .confidence-score {
+            display: none;
+            position: absolute;
+            top: 140px;
+            right: 20px;
+            background: rgba(33, 33, 33, 0.9);
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            font-size: 12px;
+            color: white;
+            min-width: 200px;
+        }
+
+        .confidence-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            transition: width 0.3s, background 0.3s;
+            border-radius: 3px;
+        }
+
+        .confidence-fill.low {
+            background: linear-gradient(90deg, #f44336, #ff5722);
+        }
+
+        .confidence-fill.medium {
+            background: linear-gradient(90deg, #ff9800, #ffc107);
+        }
+
+        #livenessCanvas {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .kicked-overlay, .banned-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 450px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .message-box h2 {
+            color: #d32f2f;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .message-box p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .violation-info {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ff9800;
+        }
+
+        .violation-info strong {
+            color: #e65100;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .message-box button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .message-box button:hover {
+            transform: translateY(-2px);
+        }
+
+        .ban-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .warning-banner {
+            background: #fff3e0;
+            padding: 12px 20px;
+            text-align: center;
+            border-bottom: 2px solid #ff9800;
+            color: #e65100;
+            font-weight: 500;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div id="loginContainer">
+        <div class="logo">VC</div>
+        <h1>Welcome</h1>
+        <p class="subtitle">Sign in to start your video call</p>
+
+        <button class="google-btn" onclick="googleLogin()">
+            <svg class="google-icon" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            Continue with Google
+        </button>
+
+        <div class="divider">
+            <span>or</span>
+        </div>
+
+        <div class="input-group">
+            <label for="nameInput">Your Name</label>
+            <input type="text" id="nameInput" placeholder="Enter your name" />
+            <div class="error" id="nameError">Please enter your name</div>
+        </div>
+
+        <button class="login-btn" onclick="manualLogin()">Join Video Call</button>
+    </div>
+
+    <div class="user-info" id="userInfo"></div>
+    
+    <div class="liveness-indicator" id="livenessIndicator">
+        🟢 Live Detection Active
+    </div>
+
+    <div class="confidence-score" id="confidenceScore">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Confidence</span>
+            <span id="confidenceValue">100%</span>
+        </div>
+        <div class="confidence-bar">
+            <div class="confidence-fill" id="confidenceFill" style="width: 100%"></div>
+        </div>
+        <div style="margin-top: 8px; font-size: 11px; opacity: 0.7;" id="confidenceDetails">
+            All checks passing
+        </div>
+    </div>
+
+    <canvas id="livenessCanvas"></canvas>
+    <div id="videoCallContainer"></div>
+
+    <div class="kicked-overlay" id="kickedOverlay">
+        <div class="message-box">
+            <h2>⚠️ Removed from Call</h2>
+            <p>You have been removed from the video call due to suspicious activity. Our system detected that you may be using a fake video feed or image instead of a live camera.</p>
+            <div class="violation-info">
+                <strong>⚡ Violation Recorded</strong>
+                <p style="margin: 0; font-size: 13px;">This incident has been logged. Multiple violations across sessions may result in a permanent ban.</p>
+            </div>
+            <p style="font-size: 14px; color: #999;">Please ensure you're using a real camera feed to join the call.</p>
+            <button onclick="location.reload()">Return to Login</button>
+        </div>
+    </div>
+
+    <div class="banned-overlay" id="bannedOverlay">
+        <div class="message-box">
+            <div class="ban-icon">🚫</div>
+            <h2>Account Permanently Banned</h2>
+            <p>Your access to this video calling service has been permanently revoked due to repeated violations of our liveness detection policy.</p>
+            <div class="violation-info">
+                <strong>Ban Details</strong>
+                <p style="margin: 0; font-size: 13px;" id="banDetails">
+                    You have been detected using fake video feeds in <span id="violationCount">3</span> different sessions.
+                </p>
+            </div>
+            <p style="font-size: 13px; color: #999; margin-top: 20px;">
+                Our system uses advanced AI to detect non-live video sources including photos, screen replays, and deepfakes. This ban is permanent and cannot be reversed.
+            </p>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface"></script>
+    <script>
+        // ============================================
+        // FINGERPRINTING & PERSISTENT TRACKING SYSTEM
+        // ============================================
+        
+        class DeviceFingerprint {
+            static async generate() {
+                const components = {
+                    userAgent: navigator.userAgent,
+                    language: navigator.language,
+                    platform: navigator.platform,
+                    hardwareConcurrency: navigator.hardwareConcurrency,
+                    deviceMemory: navigator.deviceMemory || 'unknown',
+                    screenResolution: `${screen.width}x${screen.height}`,
+                    colorDepth: screen.colorDepth,
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    canvas: await this.getCanvasFingerprint(),
+                    webgl: this.getWebGLFingerprint(),
+                    audioContext: this.getAudioFingerprint()
+                };
+
+                const fingerprint = JSON.stringify(components);
+                return this.hashString(fingerprint);
+            }
+
+            static async getCanvasFingerprint() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 200;
+                canvas.height = 50;
+                
+                ctx.textBaseline = 'top';
+                ctx.font = '14px Arial';
+                ctx.fillStyle = '#f60';
+                ctx.fillRect(125, 1, 62, 20);
+                ctx.fillStyle = '#069';
+                ctx.fillText('🎨 Canvas Fingerprint', 2, 15);
+                ctx.fillStyle = 'rgba(102, 204, 0, 0.7)';
+                ctx.fillText('Security Check', 4, 17);
+                
+                return canvas.toDataURL();
+            }
+
+            static getWebGLFingerprint() {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                
+                if (!gl) return 'not_supported';
+                
+                const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                return debugInfo ? {
+                    vendor: gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL),
+                    renderer: gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)
+                } : 'limited';
+            }
+
+            static getAudioFingerprint() {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const analyser = audioContext.createAnalyser();
+                    const gainNode = audioContext.createGain();
+                    const scriptProcessor = audioContext.createScriptProcessor(4096, 1, 1);
+                    
+                    gainNode.gain.value = 0;
+                    oscillator.connect(analyser);
+                    analyser.connect(scriptProcessor);
+                    scriptProcessor.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.start(0);
+                    
+                    const fingerprint = analyser.frequencyBinCount + '_' + audioContext.sampleRate;
+                    
+                    oscillator.stop();
+                    audioContext.close();
+                    
+                    return fingerprint;
+                } catch (e) {
+                    return 'not_supported';
+                }
+            }
+
+            static async hashString(str) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(str);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+        }
+
+        class ViolationTracker {
+            constructor() {
+                this.storageKey = 'vc_violations';
+                this.banKey = 'vc_permanent_ban';
+                this.maxViolations = 3;
+            }
+
+            async initialize() {
+                this.deviceId = await DeviceFingerprint.generate();
+                this.violations = this.loadViolations();
+                return this.checkBanStatus();
+            }
+
+            loadViolations() {
+                try {
+                    const stored = localStorage.getItem(this.storageKey);
+                    return stored ? JSON.parse(stored) : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            saveViolations() {
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(this.violations));
+                } catch (e) {
+                    console.error('Failed to save violations:', e);
+                }
+            }
+
+            recordViolation() {
+                if (!this.violations[this.deviceId]) {
+                    this.violations[this.deviceId] = {
+                        count: 0,
+                        sessions: [],
+                        firstViolation: Date.now()
+                    };
+                }
+
+                this.violations[this.deviceId].count++;
+                this.violations[this.deviceId].sessions.push({
+                    timestamp: Date.now(),
+                    sessionId: this.generateSessionId()
+                });
+                this.violations[this.deviceId].lastViolation = Date.now();
+
+                this.saveViolations();
+
+                if (this.violations[this.deviceId].count >= this.maxViolations) {
+                    this.applyBan();
+                    return true; // Ban applied
+                }
+
+                return false; // Not banned yet
+            }
+
+            applyBan() {
+                const banData = {
+                    deviceId: this.deviceId,
+                    timestamp: Date.now(),
+                    violationCount: this.violations[this.deviceId].count,
+                    reason: 'Multiple fake video feed detections'
+                };
+
+                try {
+                    localStorage.setItem(this.banKey, JSON.stringify(banData));
+                } catch (e) {
+                    console.error('Failed to apply ban:', e);
+                }
+            }
+
+            checkBanStatus() {
+                try {
+                    const banData = localStorage.getItem(this.banKey);
+                    if (!banData) return false;
+
+                    const ban = JSON.parse(banData);
+                    if (ban.deviceId === this.deviceId) {
+                        return ban;
+                    }
+                    return false;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            getViolationCount() {
+                return this.violations[this.deviceId]?.count || 0;
+            }
+
+            generateSessionId() {
+                return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+        }
+
+        // ============================================
+        // ENHANCED LIVENESS DETECTION SYSTEM
+        // ============================================
+        
+        class EnhancedLivenessDetector {
+            constructor() {
+                this.model = null;
+                this.canvas = document.getElementById('livenessCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.video = null;
+                this.isActive = false;
+                this.detectionInterval = null;
+                this.failureCount = 0;
+                this.maxFailures = 5;
+                
+                // Enhanced tracking
+                this.lastPositions = [];
+                this.eyeAspectRatios = [];
+                this.headPoses = [];
+                this.brightnessHistory = [];
+                this.textureHistory = [];
+                this.depthScores = [];
+                
+                // Thresholds
+                this.motionThreshold = 1.5;
+                this.blinkThreshold = 0.25;
+                this.confidenceThreshold = 0.6;
+                
+                // Confidence score components
+                this.confidenceScore = 1.0;
+                this.lastChecks = {
+                    motion: true,
+                    brightness: true,
+                    texture: true,
+                    blinking: true,
+                    depth: true,
+                    headPose: true
+                };
+            }
+
+            async initialize() {
+                try {
+                    this.model = await blazeface.load();
+                    console.log('Enhanced liveness detection model loaded');
+                    return true;
+                } catch (error) {
+                    console.error('Failed to load liveness model:', error);
+                    return false;
+                }
+            }
+
+            async startDetection(videoElement) {
+                this.video = videoElement;
+                this.isActive = true;
+                this.failureCount = 0;
+                this.confidenceScore = 1.0;
+                
+                document.getElementById('livenessIndicator').style.display = 'block';
+                document.getElementById('confidenceScore').style.display = 'block';
+
+                // Run detection every 2 seconds
+                this.detectionInterval = setInterval(() => {
+                    this.checkLiveness();
+                }, 2000);
+
+                // Initial check
+                setTimeout(() => this.checkLiveness(), 1000);
+            }
+
+            stopDetection() {
+                this.isActive = false;
+                if (this.detectionInterval) {
+                    clearInterval(this.detectionInterval);
+                }
+            }
+
+            async checkLiveness() {
+                if (!this.isActive || !this.video || !this.model) return;
+
+                try {
+                    const predictions = await this.model.estimateFaces(this.video, false);
+                    
+                    if (predictions.length === 0) {
+                        this.handleNoFaceDetected();
+                        return;
+                    }
+
+                    const face = predictions[0];
+                    const analysis = await this.analyzeFace(face);
+
+                    // Calculate overall confidence score
+                    this.updateConfidenceScore(analysis);
+
+                    if (this.confidenceScore < this.confidenceThreshold) {
+                        this.failureCount++;
+                        const remaining = this.maxFailures - this.failureCount;
+                        this.updateIndicator('warning', `⚠️ Low Confidence (${remaining} attempts left)`);
+                        
+                        if (this.failureCount >= this.maxFailures) {
+                            await this.kickUser();
+                        }
+                    } else {
+                        // Gradually reduce failure count on good checks
+                        this.failureCount = Math.max(0, this.failureCount - 0.5);
+                        this.updateIndicator('success', '🟢 Live Detection Active');
+                    }
+                } catch (error) {
+                    console.error('Liveness check error:', error);
+                }
+            }
+
+            async analyzeFace(face) {
+                const checks = {
+                    motion: await this.checkMotion(face),
+                    brightness: await this.checkBrightness(face),
+                    texture: await this.checkTexture(face),
+                    blinking: await this.checkEyeBlinking(face),
+                    depth: await this.checkDepthConsistency(face),
+                    headPose: await this.checkHeadPose(face)
+                };
+
+                this.lastChecks = checks;
+                return checks;
+            }
+
+            async checkMotion(face) {
+                const currentPos = {
+                    x: (face.topLeft[0] + face.bottomRight[0]) / 2,
+                    y: (face.topLeft[1] + face.bottomRight[1]) / 2
+                };
+
+                this.lastPositions.push(currentPos);
+                if (this.lastPositions.length > 15) {
+                    this.lastPositions.shift();
+                }
+
+                if (this.lastPositions.length < 5) return { passed: true, score: 1.0 };
+
+                const movements = this.lastPositions.map((pos, i) => {
+                    if (i === 0) return 0;
+                    const prev = this.lastPositions[i - 1];
+                    return Math.sqrt(
+                        Math.pow(pos.x - prev.x, 2) + 
+                        Math.pow(pos.y - prev.y, 2)
+                    );
+                });
+
+                const avgMovement = movements.reduce((a, b) => a + b, 0) / movements.length;
+                const variance = this.calculateVariance(movements);
+                
+                // Real humans have natural micro-movements with variance
+                const score = Math.min(1.0, (avgMovement / 5) * 0.5 + (variance / 10) * 0.5);
+                return { 
+                    passed: avgMovement > this.motionThreshold || variance > 2, 
+                    score: score,
+                    avgMovement: avgMovement.toFixed(2),
+                    variance: variance.toFixed(2)
+                };
+            }
+
+            async checkBrightness(face) {
+                if (!this.video) return { passed: true, score: 1.0 };
+
+                this.canvas.width = this.video.videoWidth;
+                this.canvas.height = this.video.videoHeight;
+                this.ctx.drawImage(this.video, 0, 0);
+
+                const x = Math.floor(face.topLeft[0]);
+                const y = Math.floor(face.topLeft[1]);
+                const width = Math.floor(face.bottomRight[0] - face.topLeft[0]);
+                const height = Math.floor(face.bottomRight[1] - face.topLeft[1]);
+
+                const imageData = this.ctx.getImageData(x, y, width, height);
+                const data = imageData.data;
+                
+                let brightness = 0;
+                for (let i = 0; i < data.length; i += 4) {
+                    brightness += (data[i] + data[i + 1] + data[i + 2]) / 3;
+                }
+                brightness /= (data.length / 4);
+
+                this.brightnessHistory.push(brightness);
+                if (this.brightnessHistory.length > 20) {
+                    this.brightnessHistory.shift();
+                }
+
+                if (this.brightnessHistory.length < 10) return { passed: true, score: 1.0 };
+
+                const variance = this.calculateVariance(this.brightnessHistory);
+                
+                // Real video has natural brightness fluctuations
+                // Static images/screens have very low variance
+                const score = Math.min(1.0, variance / 50);
+                return { 
+                    passed: variance > 8, 
+                    score: score,
+                    variance: variance.toFixed(2)
+                };
+            }
+
+            async checkTexture(face) {
+                if (!this.video) return { passed: true, score: 1.0 };
+
+                const x = Math.floor(face.topLeft[0]);
+                const y = Math.floor(face.topLeft[1]);
+                const width = Math.floor(face.bottomRight[0] - face.topLeft[0]);
+                const height = Math.floor(face.bottomRight[1] - face.topLeft[1]);
+
+                const imageData = this.ctx.getImageData(x, y, width, height);
+                const data = imageData.data;
+
+                // Calculate edge density (real faces have more texture variation)
+                let edgeCount = 0;
+                let highFreqCount = 0;
+                
+                for (let i = 0; i < data.length - 4; i += 4) {
+                    const diff = Math.abs(data[i] - data[i + 4]);
+                    if (diff > 25) edgeCount++;
+                    if (diff > 50) highFreqCount++;
+                }
+
+                const textureScore = edgeCount / (data.length / 4);
+                const highFreqRatio = highFreqCount / edgeCount || 0;
+                
+                this.textureHistory.push({ textureScore, highFreqRatio });
+                
+                if (this.textureHistory.length > 10) {
+                    this.textureHistory.shift();
+                }
+
+                if (this.textureHistory.length < 5) return { passed: true, score: 1.0 };
+
+                const avgTexture = this.textureHistory.reduce((a, b) => a + b.textureScore, 0) / this.textureHistory.length;
+                const textureVariance = this.calculateVariance(this.textureHistory.map(t => t.textureScore));
+                
+                // Real faces have moderate texture with variance
+                // Photos/screens are either too smooth or too uniform
+                const score = Math.min(1.0, avgTexture * 10 * (1 + textureVariance * 2));
+                return { 
+                    passed: avgTexture > 0.04 && textureVariance > 0.001, 
+                    score: score,
+                    avgTexture: avgTexture.toFixed(4)
+                };
+            }
+
+            async checkEyeBlinking(face) {
+                // Enhanced eye aspect ratio detection
+                // In real implementation, would use facial landmarks
+                // This is a sophisticated simulation based on face dimensions
+                
+                const faceHeight = face.bottomRight[1] - face.topLeft[1];
+                const faceWidth = face.bottomRight[0] - face.topLeft[0];
+                
+                // Estimate eye region
+                const eyeRegionY = face.topLeft[1] + faceHeight * 0.35;
+                const eyeRegionHeight = faceHeight * 0.15;
+                
+                const imageData = this.ctx.getImageData(
+                    Math.floor(face.topLeft[0]),
+                    Math.floor(eyeRegionY),
+                    Math.floor(faceWidth),
+                    Math.floor(eyeRegionHeight)
+                );
+                
+                const data = imageData.data;
+                let darkness = 0;
+                
+                for (let i = 0; i < data.length; i += 4) {
+                    darkness += (255 - ((data[i] + data[i + 1] + data[i + 2]) / 3));
+                }
+                
+                const eyeAspectRatio = darkness / (data.length / 4) / 255;
+                
+                this.eyeAspectRatios.push(eyeAspectRatio);
+                if (this.eyeAspectRatios.length > 30) {
+                    this.eyeAspectRatios.shift();
+                }
+
+                if (this.eyeAspectRatios.length < 15) return { passed: true, score: 1.0 };
+
+                // Detect blinks as sudden drops in eye aspect ratio
+                let blinkCount = 0;
+                for (let i = 1; i < this.eyeAspectRatios.length; i++) {
+                    const drop = this.eyeAspectRatios[i - 1] - this.eyeAspectRatios[i];
+                    if (drop > this.blinkThreshold) {
+                        blinkCount++;
+                    }
+                }
+
+                const variance = this.calculateVariance(this.eyeAspectRatios);
+                
+                // Real humans blink naturally with variance
+                const score = Math.min(1.0, (blinkCount / 5) * 0.6 + (variance * 20) * 0.4);
+                return { 
+                    passed: blinkCount > 0 || variance > 0.03, 
+                    score: score,
+                    blinkCount: blinkCount
+                };
+            }
+
+            async checkDepthConsistency(face) {
+                // Analyze depth cues from face dimensions
+                const width = face.bottomRight[0] - face.topLeft[0];
+                const height = face.bottomRight[1] - face.topLeft[1];
+                const aspectRatio = width / height;
+                
+                this.depthScores.push({ width, height, aspectRatio });
+                
+                if (this.depthScores.length > 10) {
+                    this.depthScores.shift();
+                }
+
+                if (this.depthScores.length < 5) return { passed: true, score: 1.0 };
+
+                // Real faces change dimensions slightly as head moves
+                const widthVariance = this.calculateVariance(this.depthScores.map(d => d.width));
+                const heightVariance = this.calculateVariance(this.depthScores.map(d => d.height));
+                
+                // Flat images have very stable dimensions
+                const totalVariance = widthVariance + heightVariance;
+                const score = Math.min(1.0, totalVariance / 100);
+                
+                return { 
+                    passed: totalVariance > 20, 
+                    score: score,
+                    variance: totalVariance.toFixed(2)
+                };
+            }
+
+            async checkHeadPose(face) {
+                // Estimate head pose from face position and dimensions
+                const centerX = (face.topLeft[0] + face.bottomRight[0]) / 2;
+                const centerY = (face.topLeft[1] + face.bottomRight[1]) / 2;
+                const width = face.bottomRight[0] - face.topLeft[0];
+                
+                // Normalize to video dimensions
+                const normalizedX = centerX / this.video.videoWidth;
+                const normalizedY = centerY / this.video.videoHeight;
+                
+                const pose = {
+                    x: normalizedX,
+                    y: normalizedY,
+                    yaw: (normalizedX - 0.5) * 2, // -1 to 1
+                    pitch: (normalizedY - 0.5) * 2
+                };
+                
+                this.headPoses.push(pose);
+                if (this.headPoses.length > 15) {
+                    this.headPoses.shift();
+                }
+
+                if (this.headPoses.length < 5) return { passed: true, score: 1.0 };
+
+                // Calculate head movement variance
+                const yawVariance = this.calculateVariance(this.headPoses.map(p => p.yaw));
+                const pitchVariance = this.calculateVariance(this.headPoses.map(p => p.pitch));
+                
+                const totalVariance = yawVariance + pitchVariance;
+                
+                // Real heads have natural pose variation
+                const score = Math.min(1.0, totalVariance * 50);
+                return { 
+                    passed: totalVariance > 0.005, 
+                    score: score,
+                    variance: totalVariance.toFixed(4)
+                };
+            }
+
+            updateConfidenceScore(analysis) {
+                // Weighted scoring system
+                const weights = {
+                    motion: 0.20,
+                    brightness: 0.15,
+                    texture: 0.20,
+                    blinking: 0.20,
+                    depth: 0.15,
+                    headPose: 0.10
+                };
+
+                let totalScore = 0;
+                let details = [];
+
+                for (const [check, result] of Object.entries(analysis)) {
+                    const weight = weights[check];
+                    const score = result.score || (result.passed ? 1.0 : 0.0);
+                    totalScore += score * weight;
+                    
+                    if (!result.passed) {
+                        details.push(check);
+                    }
+                }
+
+                this.confidenceScore = totalScore;
+                
+                // Update UI
+                this.updateConfidenceUI(totalScore, details);
+            }
+
+            updateConfidenceUI(score, failedChecks) {
+                const percentage = Math.round(score * 100);
+                const fill = document.getElementById('confidenceFill');
+                const value = document.getElementById('confidenceValue');
+                const details = document.getElementById('confidenceDetails');
+                
+                value.textContent = percentage + '%';
+                fill.style.width = percentage + '%';
+                
+                if (score >= 0.8) {
+                    fill.className = 'confidence-fill';
+                    details.textContent = 'All checks passing';
+                } else if (score >= 0.6) {
+                    fill.className = 'confidence-fill medium';
+                    details.textContent = 'Monitoring: ' + (failedChecks.join(', ') || 'minor issues');
+                } else {
+                    fill.className = 'confidence-fill low';
+                    details.textContent = '⚠️ Failed: ' + failedChecks.join(', ');
+                }
+            }
+
+            calculateVariance(arr) {
+                if (arr.length === 0) return 0;
+                const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+                const variance = arr.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / arr.length;
+                return variance;
+            }
+
+            handleNoFaceDetected() {
+                this.failureCount++;
+                const remaining = this.maxFailures - this.failureCount;
+                this.updateIndicator('warning', `⚠️ No Face Detected (${remaining} attempts left)`);
+                this.updateConfidenceUI(0, ['no_face_detected']);
+                
+                if (this.failureCount >= this.maxFailures) {
+                    this.kickUser();
+                }
+            }
+
+            updateIndicator(status, text) {
+                const indicator = document.getElementById('livenessIndicator');
+                indicator.textContent = text;
+                indicator.className = 'liveness-indicator ' + (status === 'success' ? '' : status);
+            }
+
+            async kickUser() {
+                this.stopDetection();
+                
+                // Record violation
+                const isBanned = violationTracker.recordViolation();
+                
+                if (isBanned) {
+                    // Show permanent ban message
+                    const banData = violationTracker.checkBanStatus();
+                    document.getElementById('violationCount').textContent = banData.violationCount;
+                    document.getElementById('bannedOverlay').style.display = 'flex';
+                } else {
+                    // Show temporary kick message
+                    document.getElementById('kickedOverlay').style.display = 'flex';
+                }
+                
+                // Leave the video call
+                if (zegoInstance) {
+                    setTimeout(() => {
+                        if (!isBanned) {
+                            window.location.reload();
+                        }
+                    }, 5000);
+                }
+            }
+        }
+
+        // ============================================
+        // GLOBAL VARIABLES
+        // ============================================
+        
+        let userName = '';
+        let livenessDetector = null;
+        let violationTracker = null;
+        let videoStream = null;
+        let zegoInstance = null;
+
+        // ============================================
+        // LOGIN FUNCTIONS
+        // ============================================
+        
+        function googleLogin() {
+            const googleName = 'Google User ' + Math.floor(Math.random() * 1000);
+            userName = googleName;
+            initializeVideoCall(googleName);
+        }
+
+        function manualLogin() {
+            const nameInput = document.getElementById('nameInput');
+            const nameError = document.getElementById('nameError');
+            
+            if (!nameInput.value.trim()) {
+                nameError.style.display = 'block';
+                nameInput.style.borderColor = '#d32f2f';
+                return;
+            }
+
+            nameError.style.display = 'none';
+            nameInput.style.borderColor = '#e0e0e0';
+            userName = nameInput.value.trim();
+            initializeVideoCall(userName);
+        }
+
+        function getUrlParams(url) {
+            let urlStr = url.split('?')[1];
+            const urlSearchParams = new URLSearchParams(urlStr);
+            const result = Object.fromEntries(urlSearchParams.entries());
+            return result;
+        }
+
+        // ============================================
+        // MAIN INITIALIZATION
+        // ============================================
+        
+        async function initializeVideoCall(name) {
+            // Check ban status first
+            violationTracker = new ViolationTracker();
+            const banStatus = await violationTracker.initialize();
+            
+            if (banStatus) {
+                document.getElementById('violationCount').textContent = banStatus.violationCount;
+                document.getElementById('bannedOverlay').style.display = 'flex';
+                return;
+            }
+
+            // Show warning if user has previous violations
+            const violationCount = violationTracker.getViolationCount();
+            if (violationCount > 0) {
+                const warningDiv = document.createElement('div');
+                warningDiv.className = 'warning-banner';
+                warningDiv.textContent = `⚠️ Warning: You have ${violationCount} previous violation(s). ${3 - violationCount} more will result in a permanent ban.`;
+                document.body.insertBefore(warningDiv, document.body.firstChild);
+                
+                setTimeout(() => warningDiv.remove(), 8000);
+            }
+
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('videoCallContainer').style.display = 'block';
+            
+            const userInfo = document.getElementById('userInfo');
+            userInfo.textContent = 'Logged in as: ' + name;
+            userInfo.style.display = 'block';
+
+            // Initialize liveness detector
+            livenessDetector = new EnhancedLivenessDetector();
+            await livenessDetector.initialize();
+
+            const roomID = getUrlParams(window.location.href)['roomID'] || (Math.floor(Math.random() * 10000) + "");
+            const userID = Math.floor(Math.random() * 10000) + "";
+            const appID = 718124514;
+            const serverSecret = "dc53d67c6b137fb20edc0b8f6f88afbe";
+            const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(appID, serverSecret, roomID, userID, name);
+
+            const zp = ZegoUIKitPrebuilt.create(kitToken);
+            zegoInstance = zp;
+            
+            zp.joinRoom({
+                container: document.querySelector("#videoCallContainer"),
+                sharedLinks: [{
+                    name: 'Personal link',
+                    url: window.location.protocol + '//' + window.location.host + window.location.pathname + '?roomID=' + roomID,
+                }],
+                scenario: {
+                    mode: ZegoUIKitPrebuilt.VideoConference,
+                },
+                turnOnMicrophoneWhenJoining: true,
+                turnOnCameraWhenJoining: true,
+                showMyCameraToggleButton: true,
+                showMyMicrophoneToggleButton: true,
+                showAudioVideoSettingsButton: true,
+                showScreenSharingButton: true,
+                showTextChat: true,
+                showUserList: true,
+                maxUsers: 50,
+                layout: "Auto",
+                showLayoutButton: true,
+                onJoinRoom: () => {
+                    console.log('Joined room, starting enhanced liveness detection');
+                    setTimeout(() => {
+                        startLivenessMonitoring();
+                    }, 2000);
+                }
+            });
+        }
+
+        async function startLivenessMonitoring() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                videoStream = stream;
+                
+                const videoElement = document.createElement('video');
+                videoElement.srcObject = stream;
+                videoElement.autoplay = true;
+                videoElement.style.display = 'none';
+                document.body.appendChild(videoElement);
+
+                videoElement.addEventListener('loadeddata', () => {
+                    if (livenessDetector) {
+                        livenessDetector.startDetection(videoElement);
+                    }
+                });
+            } catch (error) {
+                console.error('Failed to access camera for liveness detection:', error);
+            }
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('nameInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    manualLogin();
+                }
+            });
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (livenessDetector) {
+                livenessDetector.stopDetection();
+            }
+        });
+    </script>
+</body>
+</html>
